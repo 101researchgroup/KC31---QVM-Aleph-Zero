@@ -1,0 +1,349 @@
+﻿Chapter 31
+
+QVM × Aleph Zero
+Privacy & Verifier-Field Compatibility Analysis
+
+Karel Cápek
+Abstract
+
+This chapter evaluates Aleph Zero as a potential substrate within the
+Quantum Virtual Machine architecture of the Quansistor Field Com-
+puting stack. In the QVM model, substrates are explicitly prohibited
+from acquiring semantic authority; correctness is defined exclusively by
+operator semantics, deterministic replay, and independent verification
+performed by SMRK Probes and Verifiers.
+Aleph Zero is examined through two properties relevant to the verifier field.
+First, its AlephBFT-based consensus design combines Proof-of-Stake
+with a DAG-oriented structure that enables high-throughput publication
+and flexible ordering signals. Second, its privacy roadmap and associated
+tooling introduce mechanisms for selective disclosure and confidentiality
+that may be leveraged without collapsing universal auditability. These
+characteristics position Aleph Zero as a candidate venue for optional
+execution and privacy-aligned auxiliary workflows.
+The chapter establishes strict non-dependencies required for compatibility.
+QVM acceptance must not depend on Aleph Zero ordering, timestamps,
+consensus narratives, or inclusion guarantees. Execution correctness
+remains external to the substrate and is established only through replay-
+consistent traces, contract-constrained execution, and verifier agreement
+under SMRK observation.
+
+Within these constraints, the chapter specifies safe extraction patterns for Aleph Zero. It may
+be used as an optional execution venue for producing claims under strict trace determinism,
+and as a privacy-oriented auxiliary substrate for verifier isolation, confidential artifact handling,
+and policy-constrained disclosure. In this role, Aleph Zero contributes privacy and throughput
+capabilities to the QVM verifier field without introducing semantic coupling or compromising
+the neutrality of the QFC execution stack.
+
+1 Chain Reality Check: What Aleph Zero Actually Provides
+Aleph Zero is a Layer-1 network emphasizing high throughput and fast settlement, built around
+an ABFT-style consensus family (AlephBFT) and described as using a PoS committee mechanism
+combined with a DAG-based structure.
+From a QVM perspective, the relevant reality is:
+
+• Consensus is not QVM truth: it can provide liveness and publication, but cannot
+define correctness.
+
+• DAG-style ordering exists: ordering is an operational narrative that may differ from
+semantic order.
+
+
+
+• WASM/contract tooling exists: suitable for certain deterministic execution patterns
+under strict instrumentation constraints.
+
+2 What QVM Must Not Depend On (Aleph Zero Non-Dependencies)
+This section is normative.
+
+2.1 No Dependence on Ordering and Timestamps
+QVM operator semantics must not depend on Aleph Zero ordering, timestamps, block production
+rhythm, or committee rotation details. These are venue artifacts.
+
+2.2 No Dependence on Inclusion Narratives
+Transaction inclusion, receipts, and finality-like signals on Aleph Zero may be used as publication
+metadata only. They must not participate in the SMRK acceptance predicate.
+
+2.3 No Dependence on Privacy Mechanisms as Correctness
+Privacy tooling (e.g., confidential transfers, privacy layers, ZK proofs) must not be treated as a
+substitute for SMRK verification. In QVM, ZK may support selective disclosure, but correctness
+remains replay-based under policy.
+
+2.4 Implication for QVM-ISA
+Therefore, QVM-ISA must not include:
+
+• instructions that wait on Aleph Zero finality for correctness,
+• instructions that branch on committee or consensus state,
+• instructions that interpret privacy proofs as acceptance without SMRK replay.
+
+3 What QVM Can Safely Extract from Aleph Zero
+
+3.1 Optional Execution Venue (Claim Production)
+Aleph Zero may serve as an optional execution venue for operator workloads, under the same
+QVM rule as any execution substrate:
+
+ProbeAZERO(O, s, π) ⇒ ([s′], τ, f, c).
+
+The claim is not accepted because it ran on Aleph Zero; it is accepted only after independent
+SMRK replay and quorum agreement.
+
+3.2 Privacy-Oriented Publication Channels
+Aleph Zero is particularly interesting as a venue where QVM may publish:
+
+668
+
+
+
+• public commitments (TraceID, FingerprintID, StepID bindings),
+• policy declarations and activation commitments,
+• optional encrypted or access-controlled payload references,
+
+while keeping QVM auditability intact via commitment verification.
+
+3.3 Verifier Isolation and Confidential Workflow Modes
+
+Under policy, Aleph Zero may support:
+
+• confidential verifier communication artifacts (metadata minimization),
+• selective disclosure traces where only commitments are public and full traces are
+
+revealed to authorized auditors or dispute resolvers,
+• privacy-preserving divergence bundles where sensitive inputs are protected but replay
+
+remains possible under controlled disclosure.
+
+These modes must be explicitly policy-gated and must retain a public commitment surface that
+allows third parties to verify integrity even if they cannot decrypt payloads.
+
+4 Role Mapping: Aleph Zero Inside the QVM Field
+Aleph Zero may serve the following QVM roles:
+
+• Optional Execution Plane (Secondary): a venue for Probe runs when routing policy
+allows.
+
+• Privacy Auxiliary Plane: a venue for commitment publication under confidentiality
+constraints, without semantic coupling.
+
+• Selective Disclosure Relay: a channel for encrypted audit payload references bound by
+public commitments.
+
+Aleph Zero should not be assigned:
+
+• Control Plane: ICP remains the preferred coordination substrate in Prototype N1.0.
+• Temporal Authority: Kaspa remains the preferred temporal anchoring substrate in
+
+Prototype N1.0.
+• Truth Oracle: forbidden in all cases.
+
+5 Failure Containment: Aleph Zero Failure Does Not Halt QVM
+
+5.1 Execution Failure / Congestion
+
+If Aleph Zero becomes congested or unavailable, routing policy excludes it and execution moves
+to other venues. Accepted truth is unaffected.
+
+669
+
+
+
+5.2 Privacy Layer Instability
+If privacy tooling changes, is delayed, or becomes insecure, QVM treats this as an operational
+event. Policies may disable privacy modes and revert to fully public trace publication without
+rewriting accepted truth.
+
+5.3 Governance and Runtime Changes
+Consensus upgrades, runtime changes, or committee behavior shifts are treated as venue volatility
+events. They may affect performance and cost, but must not affect semantics or acceptance.
+
+6 QVM-ISA Interaction Surface with Aleph Zero
+
+6.1 Permitted Instruction Classes
+A minimal Aleph Zero interaction surface should include:
+
+• OP_EXEC_VENUE(AZERO): execute operator step under SMRK instrumentation
+(optional role).
+
+• OP_PUBLISH_COMMIT(AZERO): publish commitment payloads (StepID, TraceID,
+FingerprintID bindings).
+
+• OP_PUBLISH_CONFIDENTIAL_REF(AZERO): publish encrypted payload
+references bound by public commitments (policy-gated).
+
+6.2 Forbidden Instruction Classes
+• waiting for Aleph Zero confirmations as correctness,
+• deriving semantic order from venue ordering,
+• accepting privacy proofs as a replacement for SMRK replay.
+
+7 Verdict
+Aleph Zero is a strong candidate for QVM as an auxiliary privacy-oriented substrate and an
+optional execution venue, provided that QVM maintains:
+
+• operator-first semantics,
+• deterministic replay as the acceptance boundary,
+• policy-gated selective disclosure modes with public commitment surfaces,
+• venue replaceability and degraded-mode survivability.
+
+Aleph Zero must not be used as a truth oracle, nor as a semantic scheduler. When constrained
+to publication, confidentiality, and optional execution, it can add meaningful capability to the
+QVM field without increasing global brittleness.
+
+670
+
+
+
+Appendix A
+
+Aleph Zero → QVM Privacy Patterns (Selective Disclosure, Veri-
+fier Isolation)
+This appendix defines concrete patterns for using Aleph Zero as a privacy-oriented auxiliary sub-
+strate in the QVM architecture. The objective is to support confidential workflows without weaken-
+ing QVM’s core properties: deterministic replay, independent verification, and commitment-based
+auditability.
+The guiding rule is:
+
+Privacy may restrict who can read artifacts, but must not restrict who can verify their
+integrity. Public commitments remain universal; payload disclosure is policy-gated.
+
+A.1 Artifact Classes and Disclosure Levels
+We classify QVM artifacts by disclosure level:
+
+• L0 (Public): commitments only (StepID, TraceID, FingerprintID, PolicyID).
+• L1 (Auditor-visible): full traces and replay bundles, disclosed to an auditor set.
+• L2 (Verifier-visible): traces disclosed only to an active verifier quorum.
+• L3 (Private): sensitive inputs held privately; only derived commitments are published.
+
+QVM correctness requires that at least one policy-defined path exists that allows independent
+replay by an authorized verifier/auditor set under dispute.
+
+A.2 Commitment Surface (Always Public)
+Regardless of disclosure level, the following must remain public:
+
+C := H(StepID ∥ TraceID ∥ FingerprintID ∥ PolicyID)
+
+Aleph Zero may be used to publish C and related metadata, but inclusion remains publication
+evidence only.
+
+A.3 Pattern 1: Public Commitments + Encrypted Payload References
+Use case: keep traces confidential while preserving integrity.
+
+1. Compute TraceID = H(τ) and FingerprintID = H(f).
+2. Encrypt payload:
+
+E := EncK(τ ∥ f ∥ schema_versions)
+where K is a policy-managed key (e.g., per-epoch or per-claim).
+
+3. Publish on Aleph Zero:
+
+671
+
+
+
+• the commitment surface C,
+• an encrypted payload reference: (TraceID,CipherRef = H(E),KeyPolicyRef).
+
+Integrity rule: any revealed plaintext must hash back to TraceID/FingerprintID.
+Note: this pattern requires that some authorized party can retrieve E and obtain K under
+policy, especially in disputes.
+
+A.4 Pattern 2: Verifier-Only Disclosure (Quorum Envelope)
+Use case: distribute trace only to the active verifier set, minimize leakage.
+
+1. Define verifier set W under PolicyID (with public keys).
+2. For each verifier vi ∈ W , produce an envelope:
+
+Ei := Encpk (τ ∥ f ∥ ClaimID)
+i
+
+3. Publish:
+• public commitment surface C,
+• the set of envelope commitments {H(Ei)},
+• pointers to envelope retrieval locations (may be off-chain).
+
+Acceptance rule: verifiers must still perform deterministic replay. The public cannot replay,
+but can verify that any later disclosed trace matches the commitment surface.
+
+A.5 Pattern 3: Auditor Escrow (Dispute-Triggered Revelation)
+Use case: keep traces private unless a dispute occurs.
+
+1. Publish C publicly (always).
+2. Store encrypted trace bundle with an auditor escrow mechanism:
+
+E := EncK(τ ∥ f ∥ ClaimID)
+
+3. Define a dispute trigger event D (e.g., divergence class D2/D3, or a challenge window).
+4. If D occurs, policy permits release of K to an auditor set, enabling replay.
+
+Normative constraint: the system must guarantee that disputes can be resolved by replay,
+not by authority.
+
+A.6 Pattern 4: Private Inputs, Public Replay Skeleton
+Use case: sensitive inputs cannot be revealed, but computation must remain auditable.
+This pattern splits the trace:
+
+• Public skeleton τpub: operator graph, commitments, dependency edges, nondeterminism
+eliminators, and all public parameters.
+
+• Private fragments τpriv: sensitive inputs, disclosed only under policy.
+
+672
+
+
+
+Publish commitments:
+
+TraceID = H(τpub ∥H(τpriv))
+
+Replay rule: full replay requires τpriv; however, auditors can validate structure, dependency
+integrity, and non-ambiguity from τpub alone.
+
+A.7 Pattern 5: Privacy-Preserving Divergence Bundles
+Use case: preserve forensic evidence without leaking sensitive material.
+A divergence bundle includes:
+
+• divergence class and reason codes,
+• conflicting commitments (output commitments, fingerprint commitments),
+• public trace skeletons, manifests, and dependency graph,
+• encrypted payload references for sensitive fragments,
+• policy action recommendation (quarantine, re-execution, exclusion).
+
+Publish the divergence bundle commitments publicly; encrypt sensitive fragments.
+
+A.8 Pattern 6: Optional Execution on Aleph Zero (Claim Production)
+Use case: run Probes on Aleph Zero as a secondary execution venue.
+The mapping is identical to other execution venues:
+
+ProbeAZERO(O, s, π) ⇒ ([s′], τ, f, c)
+
+Critical rule: privacy features must not introduce hidden nondeterminism. All environment-
+dependent values must be committed in τ or excluded.
+
+A.9 Key Management Policy (Minimal Requirements)
+If encrypted references are used, PolicyID must define:
+
+• who is authorized to decrypt (verifiers, auditors, dispute resolvers),
+• how keys rotate (per-step / per-epoch / per-operator-class),
+• how disputes trigger key release (explicit event-based release),
+• how key compromise is handled (agility and re-encryption strategy).
+
+Key management is an operational layer; it must not alter semantic replay.
+
+A.10 Degraded Privacy Mode
+If privacy tooling fails or becomes unstable:
+
+• QVM may revert to fully public trace publication (Celestia or other availability),
+
+673
+
+
+
+• acceptance remains replay-based; only disclosure policy changes,
+• previously accepted commitments remain valid and auditable.
+
+A.11 Normative Appendix Requirements
+1. A public commitment surface (StepID/TraceID/FingerprintID/PolicyID binding) must
+
+always exist.
+2. Selective disclosure must be policy-gated and auditable (by PolicyID reference).
+3. Disputes must be resolvable by deterministic replay under authorized disclosure.
+4. Encrypted payloads must hash back to public commitments; receipts never affect acceptance.
+5. Privacy failure must degrade confidentiality only, never correctness.
+
+674
